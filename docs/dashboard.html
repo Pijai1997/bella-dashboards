@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BellaControl - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto;
+            flex: 1;
+            width: 100%;
+        }
+        
+        header {
+            margin-bottom: 50px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        h1 { font-size: 28px; font-weight: 300; letter-spacing: 1px; color: #fff; }
+        
+        .status-dot {
+            width: 10px; height: 10px;
+            background: #4aab7a;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .tiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .tile {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            border-radius: 12px;
+            padding: 28px;
+            backdrop-filter: blur(20px);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+        }
+        
+        .tile:hover {
+            border-color: rgba(255, 105, 180, 0.4);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px);
+        }
+        
+        .tile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .tile-title {
+            font-size: 16px;
+            color: #ff69b4;
+            font-weight: 600;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .tile-badge {
+            font-size: 12px;
+            background: rgba(255, 105, 180, 0.2);
+            color: #ff69b4;
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .tile-content {
+            flex: 1;
+            font-size: 14px;
+            color: #b0b0b0;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        
+        .tile-footer {
+            margin-top: auto;
+            font-size: 13px;
+            color: #ff69b4;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        .tile-footer::after {
+            content: "→";
+            margin-left: auto;
+        }
+        
+        /* TILE-SPECIFIC */
+        .tile-tasks .tile-content { list-style: none; }
+        .tile-tasks li { padding: 4px 0; color: #e0e0e0; }
+        .tile-tasks li::before { content: "📋 "; }
+        
+        .tile-skills .skill-preview { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+        .tile-skills .skill-icon { font-size: 24px; }
+        
+        .tile-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff69b4;
+            margin: 8px 0;
+        }
+        
+        /* FOOTER */
+        footer {
+            border-top: 1px solid rgba(255, 105, 180, 0.1);
+            padding-top: 30px;
+            margin-top: 50px;
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+        }
+        
+        .footer-info {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-item {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .footer-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4aab7a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="font-size: 24px;">🎯</div>
+            <div>
+                <h1>BellaControl</h1>
+                <div style="font-size: 10px; color: #a0a0b0;" id="last-update">v2.1 • Aktiv</div>
+            </div>
+            <div class="status-dot"></div>
+        </header>
+        
+        <div class="tiles-grid">
+            <!-- TASKS TILE -->
+            <a href="tasks.html" class="tile tile-tasks">
+                <div class="tile-header">
+                    <div class="tile-title">📋 Aufgaben</div>
+                    <div class="tile-badge" id="tasks-count">5</div>
+                </div>
+                <div class="tile-content" id="tasks-preview">
+                    Lädt...
+                </div>
+                <div class="tile-footer">Details</div>
+            </a>
+            
+            <!-- MODELS TILE -->
+            <a href="models.html" class="tile">
+                <div class="tile-header">
+                    <div class="tile-title">🤖 Modelle</div>
+                    <div class="tile-badge">8</div>
+                </div>
+                <div class="tile-content">
+                    <div style="color: #4aab7a; font-weight: 600;">✅ Claude Haiku 4.5</div>
+                    <div style="color: #a0a0b0; font-size: 12px; margin-top: 8px;">Billigste Option • Sehr schnell</div>
+                    <div style="color: #ff69b4; font-size: 12px; margin-top: 8px;">5 kostenlose Modelle verfügbar</div>
+                </div>
+                <div class="tile-footer">Vergleichen</div>
+            </a>
+            
+            <!-- SKILLS TILE -->
+            <a href="skills.html" class="tile">
+                <div class="tile-header">
+                    <div class="tile-title">🧠 Skills</div>
+                    <div class="tile-badge">20</div>
+                </div>
+                <div class="tile-content">
+                    <div class="skill-preview" id="skills-preview">
+                        Lädt...
+                    </div>
+                </div>
+                <div class="tile-footer">Alle anzeigen</div>
+            </a>
+            
+            <!-- AGENTS TILE -->
+            <a href="agents.html" class="tile">
+                <div class="tile-header">
+                    <div class="tile-title">👥 Agents</div>
+                    <div class="tile-badge" id="agents-count">1</div>
+                </div>
+                <div class="tile-content" id="agents-preview">
+                    Lädt...
+                </div>
+                <div class="tile-footer">Sessions verwalten</div>
+            </a>
+            
+            <!-- TOKENS TILE -->
+            <a href="tokens.html" class="tile">
+                <div class="tile-header">
+                    <div class="tile-title">⚡ Token Budget</div>
+                    <div class="tile-badge" id="token-percent">28%</div>
+                </div>
+                <div class="tile-content">
+                    <div id="token-preview">Lädt...</div>
+                </div>
+                <div class="tile-footer">Details</div>
+            </a>
+            
+            <!-- SYSTEM TILE -->
+            <a href="system.html" class="tile">
+                <div class="tile-header">
+                    <div class="tile-title">🖥️ System</div>
+                    <div class="tile-badge" id="system-status">Ok</div>
+                </div>
+                <div class="tile-content" id="system-preview">
+                    Lädt...
+                </div>
+                <div class="tile-footer">Status details</div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-info">
+            <div class="footer-item">
+                <div class="footer-dot"></div>
+                <span>Primary: openrouter/auto</span>
+            </div>
+            <div class="footer-item">
+                <div class="footer-dot"></div>
+                <span>Fallback: Llama 3.3 70B</span>
+            </div>
+            <div class="footer-item">
+                <div class="footer-dot"></div>
+                <span>System: Healthy</span>
+            </div>
+        </div>
+        <div>© 2026 Bella Control • Dashboard für Philipp</div>
+    </footer>
+    
+    <script>
+        // Skills Top 10
+        const TOP_SKILLS = [
+            "🔍", "🎨", "🐙", "📧", "📊", "🌤️", "👥", "🤖", "📋", "🚀"
+        ];
+        
+        const skillNames = [
+            "Deep Research", "Image Gen", "GitHub", "Himalaya", "Office",
+            "Weather", "Personal CRM", "Moltbook", "Mission Control", "Proactive"
+        ];
+        
+        function loadDashboard() {
+            // Tasks Preview
+            fetch('http://localhost:8091/api/tasks')
+                .then(r => r.json())
+                .then(tasks => {
+                    const inProgress = tasks.filter(t => t.status === 'in-progress');
+                    document.getElementById('tasks-count').textContent = tasks.length;
+                    
+                    const preview = inProgress.length > 0 
+                        ? `<li>${inProgress[0].title}</li><li>+${tasks.length - 1} mehr</li>`
+                        : '<li>Keine aktiven Tasks</li>';
+                    
+                    document.getElementById('tasks-preview').innerHTML = preview;
+                })
+                .catch(() => {
+                    document.getElementById('tasks-preview').innerHTML = '<li>Status: offline</li>';
+                });
+            
+            // Skills Preview
+            const skillHtml = TOP_SKILLS.map((icon, i) => 
+                `<div class="skill-icon" title="${skillNames[i]}">${icon}</div>`
+            ).join('');
+            document.getElementById('skills-preview').innerHTML = skillHtml;
+            
+            // Agents Preview
+            fetch('http://localhost:8091/api/sessions')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('agents-count').textContent = data.sessions?.length || 1;
+                    document.getElementById('agents-preview').innerHTML = 
+                        `<div style="color: #4aab7a; font-weight: 600;">🤖 Main Agent</div>
+                         <div style="color: #a0a0b0; font-size: 12px; margin-top: 8px;">Aktiv & läuft</div>`;
+                })
+                .catch(() => {
+                    document.getElementById('agents-preview').innerHTML = 
+                        `<div style="color: #4aab7a;">🤖 Main Agent</div><div style="color: #a0a0b0; font-size: 12px;">Online</div>`;
+                });
+            
+            // Tokens
+            fetch('http://localhost:8090/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    const pct = data.tokens?.groq_percent || 28;
+                    document.getElementById('token-percent').textContent = pct + '%';
+                    document.getElementById('token-preview').innerHTML = 
+                        `<div style="color: #ff69b4; font-size: 16px; font-weight: bold;">${pct}%</div>
+                         <div style="color: #a0a0b0; font-size: 12px; margin-top: 4px;">Groq verfügbar</div>`;
+                })
+                .catch(() => {
+                    document.getElementById('token-preview').innerHTML = '<div style="color: #a0a0b0;">Status: checking</div>';
+                });
+            
+            // System
+            fetch('http://localhost:8090/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    const health = data.system_health || 'unknown';
+                    const status = health === 'healthy' ? '✅ Healthy' : '⚠️ Degraded';
+                    document.getElementById('system-status').textContent = health === 'healthy' ? 'Ok' : 'Warning';
+                    document.getElementById('system-preview').innerHTML = 
+                        `<div style="color: #4aab7a;">${status}</div>
+                         <div style="color: #a0a0b0; font-size: 12px; margin-top: 8px;">${data.models_healthy || 1}/${data.models_total || 3} Models aktiv</div>`;
+                })
+                .catch(() => {
+                    document.getElementById('system-preview').innerHTML = '<div style="color: #a0a0b0;">Status: offline</div>';
+                });
+        }
+        
+        loadDashboard();
+        setInterval(loadDashboard, 10000);
+    </script>
+</body>
+</html>

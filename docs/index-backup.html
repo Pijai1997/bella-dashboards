@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BellaControl - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        header {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        h1 { font-size: 28px; font-weight: 300; letter-spacing: 1px; color: #fff; }
+        
+        .status-dot {
+            width: 12px; height: 12px;
+            background: #4aab7a;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            border-color: rgba(255, 105, 180, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .card-full { grid-column: 1 / -1; }
+        
+        .card h2 {
+            font-size: 16px;
+            margin-bottom: 14px;
+            color: #ff69b4;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card h2 .badge {
+            font-size: 11px;
+            background: rgba(255, 105, 180, 0.2);
+            color: #ff69b4;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 400;
+        }
+        
+        /* BUTTONS */
+        .btn {
+            background: rgba(255, 105, 180, 0.2);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            color: #ff69b4;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: rgba(255, 105, 180, 0.35); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-sm { padding: 3px 8px; font-size: 11px; }
+        .btn-green { background: rgba(74, 171, 122, 0.2); border-color: rgba(74, 171, 122, 0.3); color: #4aab7a; }
+        
+        /* MODELS */
+        .models-container { max-height: 500px; overflow-y: auto; }
+        
+        .model-table { width: 100%; border-collapse: collapse; }
+        .model-table th {
+            text-align: left;
+            font-size: 11px;
+            color: #a0a0b0;
+            padding: 6px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .model-table td {
+            padding: 8px 10px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .model-table tr:hover { background: rgba(255, 105, 180, 0.05); }
+        
+        .model-name { font-weight: 500; color: #fff; }
+        .model-provider { font-size: 11px; color: #a0a0b0; }
+        
+        .tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .tag-free { background: rgba(74, 171, 122, 0.3); color: #4aab7a; }
+        .tag-cheap { background: rgba(90, 142, 196, 0.3); color: #99ccff; }
+        .tag-mid { background: rgba(212, 165, 64, 0.3); color: #ffd699; }
+        .tag-premium { background: rgba(208, 85, 85, 0.3); color: #ff9999; }
+        .tag-fallback { background: rgba(147, 112, 219, 0.3); color: #b89adb; }
+        .tag-emergency { background: rgba(208, 85, 85, 0.3); color: #ff6666; }
+        
+        .status-dot-sm {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+        .dot-ok { background: #4aab7a; }
+        .dot-checking { background: #d4a540; animation: pulse 1s infinite; }
+        .dot-error { background: #d05555; }
+        .dot-unknown { background: #666; }
+        
+        /* SKILLS */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 10px;
+        }
+        
+        .skill-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 105, 180, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            transition: all 0.2s;
+        }
+        .skill-card:hover {
+            border-color: rgba(255, 105, 180, 0.2);
+            background: rgba(255, 105, 180, 0.05);
+        }
+        .skill-icon { font-size: 20px; margin-bottom: 6px; }
+        .skill-name { font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+        .skill-desc { font-size: 10px; color: #a0a0b0; line-height: 1.3; }
+        
+        /* AGENTS */
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .agent-avatar {
+            width: 36px; height: 36px;
+            background: rgba(255, 105, 180, 0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+        }
+        .agent-info { flex: 1; }
+        .agent-name { font-weight: 600; color: #fff; font-size: 13px; }
+        .agent-detail { font-size: 11px; color: #a0a0b0; }
+        
+        /* TOKENS */
+        .token-bar {
+            width: 100%; height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .token-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        .token-big { font-size: 28px; font-weight: bold; }
+        .token-info { font-size: 12px; color: #a0a0b0; margin-top: 6px; }
+        
+        /* SYSTEM */
+        .sys-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-size: 13px;
+        }
+        .sys-label { color: #a0a0b0; }
+        .sys-value { color: #fff; font-weight: 500; }
+        
+        .loading-text { color: #a0a0b0; font-size: 12px; }
+        .error-text { color: #d05555; font-size: 12px; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,105,180,0.3); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="font-size: 28px;">🎯</div>
+            <div>
+                <h1>BellaControl</h1>
+                <div style="font-size: 11px; color: #a0a0b0;" id="last-update">Lädt...</div>
+            </div>
+            <div class="status-dot" id="main-status"></div>
+        </header>
+        
+        <div class="grid">
+            <!-- MODELS CARD -->
+            <div class="card card-full">
+                <h2>
+                    🤖 Verfügbare Modelle
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <span class="badge" id="model-count">0 Modelle</span>
+                        <button class="btn btn-sm" id="check-models-btn" onclick="checkAllModels()">🔍 Status prüfen</button>
+                    </div>
+                </h2>
+                <div class="models-container" id="models-container">
+                    <div class="loading-text">Laden...</div>
+                </div>
+            </div>
+            
+            <!-- SKILLS CARD -->
+            <div class="card">
+                <h2>
+                    🧠 Skills
+                    <span class="badge" id="skills-count">0 Skills</span>
+                </h2>
+                <div class="skills-grid" id="skills-grid">
+                    <div class="loading-text">Laden...</div>
+                </div>
+            </div>
+            
+            <!-- AGENTS CARD -->
+            <div class="card">
+                <h2>
+                    👥 Agents & Sessions
+                    <span class="badge" id="agents-count">0 aktiv</span>
+                </h2>
+                <div id="agents-container">
+                    <div class="loading-text">Laden...</div>
+                </div>
+            </div>
+            
+            <!-- TOKENS CARD -->
+            <div class="card">
+                <h2>⚡ Token Budget</h2>
+                <div id="token-container">
+                    <div class="loading-text">Laden...</div>
+                </div>
+            </div>
+            
+            <!-- SYSTEM CARD -->
+            <div class="card">
+                <h2>🖥️ System</h2>
+                <div id="system-container">
+                    <div class="loading-text">Laden...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        
+        const OPENROUTER_MODELS = [
+            { id: "openrouter/auto", name: "Auto Router", provider: "OpenRouter", cost: "dynamic", tier: "free", role: "primary" },
+            { id: "deepseek/deepseek-r1-0528:free", name: "DeepSeek R1", provider: "DeepSeek", cost: "$0", tier: "free", role: "fallback" },
+            { id: "meta-llama/llama-3.3-70b-instruct:free", name: "Llama 3.3 70B", provider: "Meta", cost: "$0", tier: "free", role: "fallback" },
+            { id: "google/gemma-3-27b-it:free", name: "Gemma 3 27B", provider: "Google", cost: "$0", tier: "free", role: "fallback" },
+            { id: "anthropic/claude-haiku-4.5", name: "Claude Haiku 4.5", provider: "Anthropic", cost: "$0.40/M", tier: "cheap", role: "emergency" },
+            { id: "anthropic/claude-opus-4.6", name: "Claude Opus 4.6", provider: "Anthropic", cost: "$80/M", tier: "premium", role: "available" },
+            { id: "anthropic/claude-sonnet-4.5", name: "Claude Sonnet 4.5", provider: "Anthropic", cost: "$15/M", tier: "mid", role: "available" },
+            { id: "deepseek/deepseek-r1", name: "DeepSeek R1 (Paid)", provider: "DeepSeek", cost: "$2.50/M", tier: "cheap", role: "available" },
+            { id: "google/gemini-2.5-flash-lite", name: "Gemini 2.5 Flash Lite", provider: "Google", cost: "$0.20/M", tier: "cheap", role: "available" },
+            { id: "google/gemini-3-flash-preview", name: "Gemini 3 Flash", provider: "Google", cost: "$3/M", tier: "cheap", role: "available" },
+            { id: "google/gemini-3-pro-preview", name: "Gemini 3 Pro", provider: "Google", cost: "$12/M", tier: "mid", role: "available" },
+            { id: "meta-llama/llama-3.3-70b-instruct", name: "Llama 3.3 70B (Paid)", provider: "Meta", cost: "$0.08/M", tier: "cheap", role: "available" },
+            { id: "mistralai/codestral-2508", name: "Codestral 2508", provider: "Mistral", cost: "$0", tier: "free", role: "available" },
+            { id: "mistralai/mistral-large", name: "Mistral Large", provider: "Mistral", cost: "$18/M", tier: "mid", role: "available" },
+            { id: "mistralai/mistral-medium-3.1", name: "Mistral Medium 3.1", provider: "Mistral", cost: "$2/M", tier: "cheap", role: "available" },
+            { id: "mistralai/mistral-small-3.2-24b-instruct-2506", name: "Mistral Small 3.2", provider: "Mistral", cost: "$2.40/M", tier: "cheap", role: "available" },
+            { id: "moonshotai/kimi-k2-thinking", name: "Kimi K2 Thinking", provider: "Moonshot", cost: "$1.75/M", tier: "cheap", role: "available" },
+            { id: "moonshotai/kimi-k2.5", name: "Kimi K2.5", provider: "Moonshot", cost: "$3/M", tier: "cheap", role: "available" },
+            { id: "openai/gpt-5", name: "GPT-5", provider: "OpenAI", cost: "$10/M", tier: "mid", role: "available" },
+            { id: "openai/gpt-5-mini", name: "GPT-5 Mini", provider: "OpenAI", cost: "$2/M", tier: "cheap", role: "available" },
+            { id: "openai/gpt-5-nano", name: "GPT-5 Nano", provider: "OpenAI", cost: "$0.40/M", tier: "cheap", role: "available" },
+            { id: "openai/gpt-5.1", name: "GPT-5.1", provider: "OpenAI", cost: "$10/M", tier: "mid", role: "available" },
+            { id: "openai/gpt-5.2", name: "GPT-5.2", provider: "OpenAI", cost: "$14/M", tier: "mid", role: "available" },
+            { id: "openai/gpt-5.2-pro", name: "GPT-5.2 Pro", provider: "OpenAI", cost: "$168/M", tier: "premium", role: "available" },
+            { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B", provider: "OpenAI", cost: "$10/M", tier: "mid", role: "available" },
+            { id: "perplexity/sonar", name: "Perplexity Sonar", provider: "Perplexity", cost: "$1/M", tier: "cheap", role: "available" },
+            { id: "qwen/qwen3-235b-a22b", name: "Qwen3 235B", provider: "Alibaba", cost: "$1.20/M", tier: "cheap", role: "available" },
+            { id: "x-ai/grok-3", name: "Grok-3", provider: "xAI", cost: "$15/M", tier: "mid", role: "available" },
+            { id: "x-ai/grok-3-mini", name: "Grok-3 Mini", provider: "xAI", cost: "$0.50/M", tier: "cheap", role: "available" },
+            { id: "x-ai/grok-4", name: "Grok-4", provider: "xAI", cost: "$15/M", tier: "mid", role: "available" },
+        ];
+        
+        const SKILLS = [
+            { name: "Deep Research Pro", icon: "🔍", desc: "Multi-Source Recherche" },
+            { name: "Image Generation", icon: "🎨", desc: "AI Bilder erstellen" },
+            { name: "GitHub", icon: "🐙", desc: "Issues, PRs, Code" },
+            { name: "Himalaya (Email)", icon: "📧", desc: "E-Mails senden/lesen" },
+            { name: "Office", icon: "📊", desc: "Excel, Word, PowerPoint" },
+            { name: "Weather", icon: "🌤️", desc: "Wetter & Vorhersage" },
+            { name: "Personal CRM", icon: "👥", desc: "Kontakte & Geburtstage" },
+            { name: "Moltbook", icon: "🤖", desc: "AI Community" },
+            { name: "Mission Control", icon: "📋", desc: "Task Management" },
+            { name: "Proactive Tasks", icon: "🚀", desc: "Autonome Aufgaben" },
+            { name: "Web Search", icon: "🌐", desc: "Brave Search API" },
+            { name: "Browser Control", icon: "🖥️", desc: "Web Automation" },
+            { name: "File Organizer", icon: "📁", desc: "Dateien sortieren" },
+            { name: "Tunneling", icon: "🔗", desc: "SSH Tunnel (tinyfi.sh)" },
+            { name: "Save Money", icon: "💰", desc: "Kosten-Routing" },
+            { name: "Skill Creator", icon: "🛠️", desc: "Skills erstellen" },
+            { name: "FlaresolveRR", icon: "🔓", desc: "Cloudflare Bypass" },
+            { name: "ClawHub", icon: "📦", desc: "Skill Marketplace" },
+            { name: "Memory Mesh", icon: "🧠", desc: "Cross-Session Memory" },
+            { name: "Agent Autonomy", icon: "⚡", desc: "Proaktives Arbeiten" },
+        ];
+        
+        const modelStatuses = {};
+        
+        // ==================== RENDER ====================
+        
+        function renderModels() {
+            const container = document.getElementById('models-container');
+            document.getElementById('model-count').textContent = OPENROUTER_MODELS.length + ' Modelle';
+            
+            let html = '<table class="model-table"><thead><tr>';
+            html += '<th>Status</th><th>Modell</th><th>Provider</th><th>Kosten (Output)</th><th>Rolle</th>';
+            html += '</tr></thead><tbody>';
+            
+            // Sort: primary first, then fallback, emergency, then by tier
+            const sorted = [...OPENROUTER_MODELS].sort((a, b) => {
+                const roleOrder = { primary: 0, fallback: 1, emergency: 2, available: 3 };
+                const ro = (roleOrder[a.role] || 3) - (roleOrder[b.role] || 3);
+                if (ro !== 0) return ro;
+                const tierOrder = { free: 0, cheap: 1, mid: 2, premium: 3 };
+                return (tierOrder[a.tier] || 3) - (tierOrder[b.tier] || 3);
+            });
+            
+            for (const m of sorted) {
+                const st = modelStatuses[m.id] || 'unknown';
+                const dotClass = st === 'ok' ? 'dot-ok' : st === 'checking' ? 'dot-checking' : st === 'error' ? 'dot-error' : 'dot-unknown';
+                const tierClass = 'tag-' + m.tier;
+                const roleTag = m.role === 'primary' ? '<span class="tag tag-free">⭐ PRIMARY</span>' :
+                                m.role === 'fallback' ? '<span class="tag tag-fallback">🔄 Fallback</span>' :
+                                m.role === 'emergency' ? '<span class="tag tag-emergency">🚨 Notfall</span>' : '';
+                
+                html += `<tr>
+                    <td><span class="status-dot-sm ${dotClass}"></span> ${st === 'ok' ? '✅' : st === 'checking' ? '⏳' : st === 'error' ? '❌' : '⚪'}</td>
+                    <td><span class="model-name">${m.name}</span><br><span class="model-provider">${m.id}</span></td>
+                    <td>${m.provider}</td>
+                    <td><span class="tag ${tierClass}">${m.cost}</span></td>
+                    <td>${roleTag}</td>
+                </tr>`;
+            }
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        function renderSkills() {
+            const container = document.getElementById('skills-grid');
+            document.getElementById('skills-count').textContent = SKILLS.length + ' Skills';
+            
+            container.innerHTML = SKILLS.map(s => `
+                <div class="skill-card">
+                    <div class="skill-icon">${s.icon}</div>
+                    <div class="skill-name">${s.name}</div>
+                    <div class="skill-desc">${s.desc}</div>
+                </div>
+            `).join('');
+        }
+        
+        function renderAgents(sessions) {
+            const container = document.getElementById('agents-container');
+            document.getElementById('agents-count').textContent = sessions.length + ' aktiv';
+            
+            const icons = { 'main': '🤖', 'cron': '⏰', 'subagent': '🔧' };
+            
+            container.innerHTML = sessions.map(s => {
+                const type = s.key.includes('cron') ? 'cron' : s.key.includes('subagent') ? 'subagent' : 'main';
+                const name = s.label || s.displayName || s.key;
+                const tokens = s.totalTokens ? (s.totalTokens / 1000).toFixed(1) + 'k' : '0';
+                const updated = s.updatedAt ? new Date(s.updatedAt).toLocaleTimeString('de-DE') : '-';
+                
+                return `<div class="agent-item">
+                    <div class="agent-avatar">${icons[type] || '🤖'}</div>
+                    <div class="agent-info">
+                        <div class="agent-name">${name}</div>
+                        <div class="agent-detail">Model: ${s.model || 'auto'} · Tokens: ${tokens} · ${updated}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        
+        function renderTokens(tokens) {
+            const container = document.getElementById('token-container');
+            const percent = tokens.groq_percent || 0;
+            const remaining = tokens.groq_remaining || 0;
+            const limit = tokens.groq_limit || 100000;
+            const color = percent > 30 ? '#4aab7a' : percent > 15 ? '#d4a540' : '#d05555';
+            
+            container.innerHTML = `
+                <div class="token-big" style="color:${color}">${percent}%</div>
+                <div class="token-bar">
+                    <div class="token-fill" style="width:${percent}%;background:${color}"></div>
+                </div>
+                <div class="token-info">
+                    Groq: ${remaining.toLocaleString()} / ${limit.toLocaleString()} verbleibend<br>
+                    ${tokens.fallback_active ? '⚠️ Fallback aktiv: ' + tokens.fallback_model : '✅ Primary aktiv (OpenRouter Auto)'}
+                </div>
+            `;
+        }
+        
+        function renderSystem(data) {
+            const container = document.getElementById('system-container');
+            container.innerHTML = `
+                <div class="sys-row"><span class="sys-label">Primary Model</span><span class="sys-value">openrouter/auto</span></div>
+                <div class="sys-row"><span class="sys-label">Fallback #1</span><span class="sys-value">Llama 3.3 70B :free</span></div>
+                <div class="sys-row"><span class="sys-label">Fallback #2</span><span class="sys-value">Gemma 3 27B :free</span></div>
+                <div class="sys-row"><span class="sys-label">Fallback #3</span><span class="sys-value">DeepSeek R1 :free</span></div>
+                <div class="sys-row"><span class="sys-label">Notfall</span><span class="sys-value">Claude Haiku 4.5</span></div>
+                <div class="sys-row"><span class="sys-label">System Health</span><span class="sys-value">${data.system_health || 'unknown'}</span></div>
+                <div class="sys-row"><span class="sys-label">Healthy Models</span><span class="sys-value">${data.models_healthy || 0} / ${data.models_total || 0}</span></div>
+            `;
+        }
+        
+        // ==================== STATUS CHECK ====================
+        
+        async function checkAllModels() {
+            const btn = document.getElementById('check-models-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Prüfe...';
+            
+            // Mark all as checking
+            for (const m of OPENROUTER_MODELS) {
+                modelStatuses[m.id] = 'checking';
+            }
+            renderModels();
+            
+            // Check via OpenRouter API (öffentlicher /models-Endpoint, kein Key nötig)
+            try {
+                const resp = await fetch('https://openrouter.ai/api/v1/models');
+                const data = await resp.json();
+                const availableIds = new Set(data.data.map(m => m.id));
+                
+                for (const m of OPENROUTER_MODELS) {
+                    if (m.id === 'openrouter/auto') {
+                        modelStatuses[m.id] = 'ok';
+                    } else if (availableIds.has(m.id)) {
+                        modelStatuses[m.id] = 'ok';
+                    } else {
+                        modelStatuses[m.id] = 'error';
+                    }
+                }
+            } catch (e) {
+                for (const m of OPENROUTER_MODELS) {
+                    modelStatuses[m.id] = 'error';
+                }
+            }
+            
+            renderModels();
+            btn.disabled = false;
+            btn.textContent = '🔍 Status prüfen';
+        }
+        
+        // ==================== LOAD ====================
+        
+        async function loadDashboard() {
+            try {
+                const resp = await fetch('/api/status');
+                const data = await resp.json();
+                
+                renderTokens(data.tokens || {});
+                renderSystem(data);
+                
+                document.getElementById('last-update').textContent = 
+                    'Zuletzt aktualisiert: ' + new Date().toLocaleTimeString('de-DE');
+                
+            } catch (e) {
+                console.error('Load error:', e);
+            }
+        }
+        
+        // Initial render (static data)
+        renderModels();
+        renderSkills();
+        
+        // Mock agents data (will be replaced by API)
+        renderAgents([
+            { key: 'agent:main:main', label: 'Bella (Main)', model: 'openrouter/auto', totalTokens: 80514, updatedAt: Date.now() },
+            { key: 'agent:main:cron:health', label: 'Cron: Model Health Check', model: 'auto', totalTokens: 16449, updatedAt: Date.now() - 300000 },
+        ]);
+        
+        // Load dynamic data
+        loadDashboard();
+        setInterval(loadDashboard, 10000);
+    </script>
+</body>
+</html>

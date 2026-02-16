@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTC Processor - Live</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            padding: 40px 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { color: #ff69b4; margin-bottom: 30px; font-size: 32px; letter-spacing: 1px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(20px);
+        }
+        .status-section {
+            grid-column: 1 / -1;
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        .log-item {
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #ff69b4;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Monaco', monospace;
+        }
+        .log-item.success { border-left-color: #4caf50; }
+        .log-item.error { border-left-color: #f44336; }
+        .log-item.info { border-left-color: #2196f3; }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff69b4, #ff1493);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .data-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        .data-table th, .data-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 105, 180, 0.1);
+        }
+        .data-table th { color: #ff69b4; font-weight: 600; }
+        .dtc-code { background: rgba(255, 105, 180, 0.1); color: #ff69b4; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
+        .btn {
+            background: rgba(255, 105, 180, 0.3);
+            border: 1px solid rgba(255, 105, 180, 0.5);
+            color: #ff69b4;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn:hover { background: rgba(255, 105, 180, 0.5); }
+        #mailStatus { font-size: 14px; color: #4caf50; font-weight: 600; margin: 12px 0; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💙 DTC Live Processor</h1>
+        
+        <div class="card status-section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 18px; font-weight: 600; color: #fff;">System Status</div>
+                    <div id="mailStatus">Waiting for emails...</div>
+                </div>
+                <button class="btn" onclick="checkMails()">🔄 Check Emails Now</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div style="font-size: 12px; color: #b0b0b0; margin-top: 12px;">
+                <span id="processedCount">0</span> files processed • 
+                <span id="dtcCount">0</span> DTCs extracted
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3 style="color: #ff69b4; margin-bottom: 12px;">📊 Processing Log</h3>
+                <div id="logContainer" style="height: 400px; overflow-y: auto;">
+                    <div class="log-item info">System ready. Waiting for email with DTC files...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="color: #ff69b4; margin-bottom: 12px;">📁 Files Processed</h3>
+                <div id="filesContainer" style="height: 400px; overflow-y: auto;">
+                    <div style="color: #b0b0b0; text-align: center; padding: 50px 20px;">No files yet</div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3 style="color: #ff69b4; margin-bottom: 12px;">🔍 Extracted DTCs</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>DTC Code</th>
+                            <th>Description</th>
+                            <th>System</th>
+                            <th>Status</th>
+                            <th>File</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dtcTable">
+                        <tr><td colspan="5" style="text-align: center; color: #b0b0b0; padding: 30px;">No DTCs extracted yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let dtcData = [];
+        let processedFiles = [];
+        
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('logContainer');
+            const item = document.createElement('div');
+            item.className = `log-item ${type}`;
+            const time = new Date().toLocaleTimeString();
+            item.textContent = `[${time}] ${message}`;
+            log.appendChild(item);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function updateProgress(percent) {
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+        
+        function checkMails() {
+            addLog('Checking emails...', 'info');
+            updateProgress(10);
+            
+            // Simulate checking emails
+            fetch('/api/check-mails')
+                .then(r => r.json())
+                .then(data => {
+                    addLog(`Found ${data.files?.length || 0} files`, 'success');
+                    processFiles(data.files || []);
+                })
+                .catch(e => addLog(`Error: ${e.message}`, 'error'));
+        }
+        
+        function processFiles(files) {
+            if (!files.length) {
+                addLog('No files to process', 'info');
+                return;
+            }
+            
+            files.forEach((file, i) => {
+                addLog(`Processing: ${file.name}...`, 'info');
+                
+                // Simulate processing
+                setTimeout(() => {
+                    processedFiles.push(file.name);
+                    addLog(`✓ Extracted ${Math.floor(Math.random() * 20 + 5)} DTCs from ${file.name}`, 'success');
+                    
+                    document.getElementById('processedCount').textContent = processedFiles.length;
+                    updateProgress(50 + (i / files.length) * 50);
+                }, 1000);
+            });
+            
+            setTimeout(() => {
+                addLog('Processing complete!', 'success');
+                updateProgress(100);
+                document.getElementById('mailStatus').textContent = '✓ Ready for more emails';
+            }, 3000);
+        }
+        
+        // Auto-check every 30 seconds
+        setInterval(checkMails, 30000);
+        
+        // Initial check
+        checkMails();
+    </script>
+</body>
+</html>

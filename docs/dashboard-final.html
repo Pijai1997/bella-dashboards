@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bella Control</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            margin-bottom: 40px;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            font-size: 40px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            color: #fff;
+            margin: 0;
+        }
+        
+        .subtitle {
+            color: #ff69b4;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        
+        .header-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,105,180,0.5), transparent);
+            margin-top: 20px;
+        }
+        
+        .grid-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,105,180,0.5), transparent);
+        }
+        
+        .card:hover {
+            border-color: rgba(255, 105, 180, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 8px 32px rgba(255, 105, 180, 0.1);
+        }
+        
+        .card.large {
+            grid-column: 1 / -1;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            font-size: 24px;
+        }
+        
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #ff69b4;
+        }
+        
+        .stat-value {
+            font-size: 48px;
+            font-weight: 300;
+            color: #fff;
+            margin: 16px 0;
+            letter-spacing: -1px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #b0b0b0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff69b4, #ff1493);
+            transition: width 0.6s ease;
+            border-radius: 10px;
+        }
+        
+        .model-item, .task-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 13px;
+        }
+        
+        .model-item:last-child, .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .model-name, .task-name {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .status-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255, 105, 180, 0.2);
+            color: #ff69b4;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-ok { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+        .status-testing { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+        .status-ready { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+        
+        .task-progress {
+            font-size: 12px;
+            color: #b0b0b0;
+            margin-top: 6px;
+        }
+        
+        .current-model {
+            font-size: 16px;
+            color: #ff69b4;
+            font-weight: 500;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 105, 180, 0.2);
+        }
+        
+        @media (max-width: 1024px) {
+            .grid-main { grid-template-columns: 1fr; }
+            .grid-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 640px) {
+            .grid-cards { grid-template-columns: 1fr; }
+            .stat-value { font-size: 32px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">💙</div>
+                <div>
+                    <h1>BELLA CONTROL</h1>
+                    <div class="subtitle">Live Operations Dashboard</div>
+                </div>
+            </div>
+            <div class="header-divider"></div>
+        </header>
+
+        <div class="grid-cards">
+            <!-- TOKEN BUDGET -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">Token Budget</div>
+                </div>
+                <div class="stat-value" id="tokenPercent">--</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="tokenFill" style="width: 100%;"></div>
+                </div>
+                <div class="stat-label">Groq Daily Limit</div>
+                <div style="margin-top: 12px; font-size: 12px; color: #b0b0b0;">
+                    <div>Remaining: <span id="tokenRemaining" style="color: #ff69b4;">--</span></div>
+                </div>
+            </div>
+
+            <!-- MODEL HEALTH -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🏥</div>
+                    <div class="card-title">Model Status</div>
+                </div>
+                <div id="modelHealth" style="font-size: 12px; line-height: 1.8;">
+                    <div style="color: #b0b0b0; padding: 20px 0; text-align: center;">Loading...</div>
+                </div>
+            </div>
+
+            <!-- CURRENT MODEL -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🤖</div>
+                    <div class="card-title">Active Model</div>
+                </div>
+                <div class="current-model" id="currentModel">--</div>
+                <div style="font-size: 12px; color: #b0b0b0; margin-top: 12px;">
+                    Primary LLM
+                </div>
+            </div>
+
+            <!-- TASKS (FULL WIDTH) -->
+            <div class="card large">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">Active Tasks</div>
+                </div>
+                <div id="tasksList">
+                    <div style="color: #b0b0b0; text-align: center; padding: 20px;">Loading tasks...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function updateDashboard() {
+            try {
+                const response = await fetch('/api/status');
+                if (!response.ok) throw new Error('API Error');
+                const data = response.json();
+                
+                data.then(d => {
+                    // Token Budget
+                    const percent = d.tokens?.groq_percent || 0;
+                    document.getElementById('tokenPercent').textContent = percent + '%';
+                    document.getElementById('tokenRemaining').textContent = (d.tokens?.groq_remaining || 0).toLocaleString();
+                    document.getElementById('tokenFill').style.width = percent + '%';
+                    
+                    // Model Health
+                    const modelHtml = Object.entries(d.models || {}).map(([name, status]) => {
+                        const statusClass = status === 'OK' ? 'status-ok' : status === 'TESTING' ? 'status-testing' : 'status-ready';
+                        return `
+                            <div class="model-item">
+                                <div class="model-name">
+                                    <span>${name}</span>
+                                    <span class="status-badge ${statusClass}">${status}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    document.getElementById('modelHealth').innerHTML = modelHtml || '<div style="color: #b0b0b0;">No models</div>';
+                    
+                    // Current Model
+                    document.getElementById('currentModel').textContent = d.models?.['Groq Llama 3.3'] ? 'Groq Llama 3.3' : 'System';
+                    
+                    // Tasks
+                    const taskHtml = (d.tasks || []).map(task => `
+                        <div class="task-item">
+                            <div class="task-name">
+                                <span>${task.name}</span>
+                                <span class="status-badge" style="background: rgba(255,105,180,0.2); color: #ff69b4;">${task.status}</span>
+                            </div>
+                            <div class="task-progress">${task.progress}% complete • Deadline: ${task.deadline}</div>
+                            <div class="progress-bar" style="margin: 8px 0; height: 3px;">
+                                <div class="progress-fill" style="width: ${task.progress}%;"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                    document.getElementById('tasksList').innerHTML = taskHtml || '<div style="color: #b0b0b0;">No tasks</div>';
+                }).catch(e => console.error('Parse error:', e));
+            } catch (e) {
+                console.error('Dashboard error:', e);
+            }
+        }
+        
+        updateDashboard();
+        setInterval(updateDashboard, 5000);
+    </script>
+</body>
+</html>

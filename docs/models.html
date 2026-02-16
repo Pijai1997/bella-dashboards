@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BellaControl - Modelle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        header {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        h1 { font-size: 28px; font-weight: 300; letter-spacing: 1px; color: #fff; }
+        
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 105, 180, 0.2);
+            color: #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        select:hover {
+            border-color: rgba(255, 105, 180, 0.4);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: rgba(255, 105, 180, 0.6);
+        }
+        
+        select option {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        
+        .btn {
+            background: rgba(255, 105, 180, 0.2);
+            border: 1px solid rgba(255, 105, 180, 0.3);
+            color: #ff69b4;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover { background: rgba(255, 105, 180, 0.35); }
+        
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .model-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s;
+        }
+        
+        .model-card:hover {
+            border-color: rgba(255, 105, 180, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .model-card.current {
+            border-color: rgba(74, 171, 122, 0.4);
+            background: rgba(74, 171, 122, 0.1);
+        }
+        
+        .model-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ff69b4;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .badge {
+            display: inline-block;
+            font-size: 10px;
+            background: rgba(74, 171, 122, 0.2);
+            color: #4aab7a;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .model-provider {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .cost-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .cost-free {
+            background: rgba(74, 171, 122, 0.2);
+            color: #4aab7a;
+        }
+        
+        .cost-cheap {
+            background: rgba(100, 150, 255, 0.2);
+            color: #6496ff;
+        }
+        
+        .cost-medium {
+            background: rgba(255, 150, 0, 0.2);
+            color: #ff9600;
+        }
+        
+        .cost-expensive {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+        }
+        
+        .model-info {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #b0b0b0;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 105, 180, 0.05);
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #888;
+            font-size: 11px;
+        }
+        
+        .info-value {
+            color: #ff69b4;
+            font-weight: 600;
+        }
+        
+        .stats-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            backdrop-filter: blur(20px);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ff69b4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💾 Modelle & Kosten</h1>
+            <div class="filters">
+                <select id="costFilter" onchange="filterModels()">
+                    <option value="all">Alle Kosten</option>
+                    <option value="free">Kostenlos</option>
+                    <option value="cheap">Billig</option>
+                    <option value="medium">Mittel</option>
+                    <option value="expensive">Teuer</option>
+                </select>
+                
+                <select id="providerFilter" onchange="filterModels()">
+                    <option value="all">Alle Provider</option>
+                    <option value="anthropic">Anthropic</option>
+                    <option value="nexos">Nexos</option>
+                    <option value="groq">Groq</option>
+                </select>
+                
+                <button class="btn" onclick="resetFilters()">Zurücksetzen</button>
+            </div>
+        </header>
+        
+        <div class="models-grid" id="modelsGrid"></div>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-label">Verfügbare Modelle</div>
+                <div class="stat-value" id="totalModels">8</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Kostenlose Modelle</div>
+                <div class="stat-value" id="freeCount">5</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Aktuell aktiv</div>
+                <div class="stat-value">Claude Haiku</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const models = [
+            {
+                name: "Claude Haiku 4.5",
+                provider: "anthropic",
+                cost: "cheap",
+                costValue: 0.00025,
+                input: "$0.25/1M",
+                output: "$1.25/1M",
+                speed: "⚡ Sehr schnell",
+                useCase: "Einfache Tasks",
+                current: true
+            },
+            {
+                name: "Claude Sonnet 4.5",
+                provider: "anthropic",
+                cost: "medium",
+                costValue: 0.003,
+                input: "$3/1M",
+                output: "$15/1M",
+                speed: "⏱️ Mittel",
+                useCase: "Komplexe Analysen",
+                current: false
+            },
+            {
+                name: "Claude Opus 4.6",
+                provider: "anthropic",
+                cost: "expensive",
+                costValue: 0.015,
+                input: "$15/1M",
+                output: "$75/1M",
+                speed: "🐢 Langsam",
+                useCase: "Premium Content",
+                current: false
+            },
+            {
+                name: "Groq Llama 3.3",
+                provider: "groq",
+                cost: "free",
+                costValue: 0,
+                input: "Free",
+                output: "Free",
+                speed: "⚡⚡ Blitzschnell",
+                useCase: "Rate-limited",
+                current: false
+            },
+            {
+                name: "Nexos Gpt 4.1",
+                provider: "nexos",
+                cost: "free",
+                costValue: 0,
+                input: "Free",
+                output: "Free",
+                speed: "⚡ Schnell",
+                useCase: "Premium, kostenlos",
+                current: false
+            },
+            {
+                name: "Nexos Gemini 3 Flash",
+                provider: "nexos",
+                cost: "free",
+                costValue: 0,
+                input: "Free",
+                output: "Free",
+                speed: "⚡⚡ Blitzschnell",
+                useCase: "Hochwertig & schnell",
+                current: false
+            },
+            {
+                name: "Nexos Claude Opus",
+                provider: "nexos",
+                cost: "free",
+                costValue: 0,
+                input: "Free",
+                output: "Free",
+                speed: "⏱️ Mittel",
+                useCase: "Premium ohne Kosten",
+                current: false
+            },
+            {
+                name: "Nexos Claude Sonnet",
+                provider: "nexos",
+                cost: "free",
+                costValue: 0,
+                input: "Free",
+                output: "Free",
+                speed: "⏱️ Mittel",
+                useCase: "Balanced, kostenlos",
+                current: false
+            }
+        ];
+        
+        function renderModels(modelsToRender) {
+            const grid = document.getElementById('modelsGrid');
+            grid.innerHTML = '';
+            
+            modelsToRender.sort((a, b) => a.costValue - b.costValue);
+            
+            modelsToRender.forEach(model => {
+                const card = document.createElement('div');
+                card.className = `model-card ${model.current ? 'current' : ''}`;
+                
+                const costBadgeClass = {
+                    'free': 'cost-free',
+                    'cheap': 'cost-cheap',
+                    'medium': 'cost-medium',
+                    'expensive': 'cost-expensive'
+                }[model.cost];
+                
+                const costText = {
+                    'free': '✅ Kostenlos',
+                    'cheap': '💚 Billig',
+                    'medium': '🟡 Mittel',
+                    'expensive': '❌ Teuer'
+                }[model.cost];
+                
+                card.innerHTML = `
+                    <h3>
+                        ${model.name}
+                        ${model.current ? '<span class="badge">AKTIV</span>' : ''}
+                    </h3>
+                    <div class="model-provider">${model.provider}</div>
+                    <div class="cost-badge ${costBadgeClass}">${costText}</div>
+                    <div class="model-info">
+                        <div class="info-row">
+                            <span class="info-label">Input:</span>
+                            <span class="info-value">${model.input}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Output:</span>
+                            <span class="info-value">${model.output}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Geschwindigkeit:</span>
+                            <span class="info-value">${model.speed}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Use Case:</span>
+                            <span class="info-value">${model.useCase}</span>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+            
+            document.getElementById('totalModels').textContent = modelsToRender.length;
+            document.getElementById('freeCount').textContent = modelsToRender.filter(m => m.cost === 'free').length;
+        }
+        
+        function filterModels() {
+            const costFilter = document.getElementById('costFilter').value;
+            const providerFilter = document.getElementById('providerFilter').value;
+            
+            let filtered = models.filter(model => {
+                const costMatch = costFilter === 'all' || model.cost === costFilter;
+                const providerMatch = providerFilter === 'all' || model.provider === providerFilter;
+                return costMatch && providerMatch;
+            });
+            
+            renderModels(filtered);
+        }
+        
+        function resetFilters() {
+            document.getElementById('costFilter').value = 'all';
+            document.getElementById('providerFilter').value = 'all';
+            filterModels();
+        }
+        
+        renderModels(models);
+    </script>
+</body>
+</html>
